@@ -5,14 +5,70 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Club Room Digital Twin</title>
   <link rel="icon" href="/favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600&display=swap" rel="stylesheet" />
 </head>
 <body>
   <canvas id="viewport"></canvas>
+  <div id="labels" class="labels"></div>
 
   <header class="hud hud-top">
     <h1>Club Room Digital Twin</h1>
     <p>010123219 Digital Twin and AI · Lab 03</p>
   </header>
+
+  <button id="panel-toggle" class="panel-toggle" aria-expanded="true" aria-controls="panel">แผงควบคุม</button>
+
+  <aside id="panel" class="hud panel">
+    <section>
+      <h2>มุมกล้อง</h2>
+      <div class="seg" id="cam-modes">
+        <button data-mode="orbit" class="on">มุมอิสระ</button>
+        <button data-mode="iso">Isometric</button>
+        <button data-mode="top">มองจากบน</button>
+        <button data-mode="door">หน้าประตู</button>
+      </div>
+      <label class="check"><input type="checkbox" id="pip" /> แผนที่ย่อมุมจอ (PiP)</label>
+    </section>
+
+    <section>
+      <h2>แสง</h2>
+      <div class="row">
+        <button id="btn-lights" class="toggle on">ไฟในห้อง: เปิด</button>
+        <button id="btn-curtains" class="toggle">ม่าน: ปิดอยู่</button>
+      </div>
+      <label class="range">แสงข้างนอก <span id="day-val">70%</span>
+        <input type="range" id="daylight" min="0" max="100" value="70" />
+      </label>
+      <label class="range">ความสว่างภาพ <span id="exp-val">1.0</span>
+        <input type="range" id="exposure" min="40" max="200" value="100" />
+      </label>
+    </section>
+
+    <section>
+      <h2>อุปกรณ์</h2>
+      <div class="row">
+        <button id="btn-door" class="toggle">ประตู: ปิด</button>
+        <button id="btn-ac" class="toggle">แอร์: ปิด</button>
+        <button id="btn-tree" class="toggle on">ไฟต้นคริสต์มาส: เปิด</button>
+      </div>
+      <dl class="tele">
+        <div><dt>อุณหภูมิห้อง</dt><dd id="room-temp">–</dd></div>
+        <div><dt>แอร์ตั้งไว้</dt><dd id="ac-set">–</dd></div>
+        <div><dt>ข้างนอก</dt><dd id="out-temp">–</dd></div>
+      </dl>
+    </section>
+  </aside>
+
+  <section id="info" class="hud info" hidden>
+    <button id="info-close" class="close" aria-label="ปิด">×</button>
+    <h3 id="info-title"></h3>
+    <p id="info-meta" class="meta"></p>
+    <p id="info-status" class="status"></p>
+    <div id="info-actions" class="row"></div>
+  </section>
+
+  <p class="hint">คลิกของในห้องเพื่อดูข้อมูลและสั่งงาน · ลากเพื่อหมุน · ล้อเมาส์เพื่อซูม</p>
 
   <div id="loading" class="loading">กำลังโหลดห้อง… <span id="loading-pct">0%</span></div>
 
