@@ -73,11 +73,21 @@ new GLTFLoader().load(
   '/models/club-room.glb',
   (gltf) => {
     room = gltf.scene;
+
+    // ปรับขนาดด้วย Box3: ให้ความกว้างห้อง (รวมผนัง) เท่ากับขนาดจริงที่วัดจากแปลน
+    // ไม่ย่อเหลือ 2 ม. เพราะ Digital Twin ต้องใช้สเกลเมตรจริง (1 หน่วย = 1 เมตร)
+    const REAL_WIDTH = plan.room.w + plan.room.wall * 2; // 9.3 ม.
+    const raw = new THREE.Box3().setFromObject(room).getSize(new THREE.Vector3());
+    const scale = REAL_WIDTH / raw.x;
+    room.scale.setScalar(scale);
+    room.updateMatrixWorld(true);
+
+    // ปรับกึ่งกลางด้วย Box3: ศูนย์กลางห้องไปอยู่ที่ (0, 0) แนวนอน พื้นอยู่ที่ y = 0
     const box = new THREE.Box3().setFromObject(room);
     const center = box.getCenter(new THREE.Vector3());
     const size = box.getSize(new THREE.Vector3());
-    // ศูนย์กลางห้องไปอยู่ที่ (0, 0) แนวนอน พื้นอยู่ที่ y = 0 และคงขนาดจริงเป็นเมตร
-    room.position.set(-center.x, -box.min.y - 0.05, -center.z);
+    room.position.set(-center.x, -box.min.y - 0.05 * scale, -center.z);
+    console.info(`Box3 calibration: scale ×${scale.toFixed(3)}, room ${size.x.toFixed(2)} × ${size.z.toFixed(2)} m`);
     room.traverse((o) => {
       if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; }
     });
@@ -254,6 +264,9 @@ function renderActions() {
 }
 
 $('info-close').addEventListener('click', () => select(null));
+document.querySelectorAll('#focus-list button').forEach((b) => {
+  b.addEventListener('click', () => { if (room) select(room.getObjectByName(b.dataset.focus)); });
+});
 
 // ======================================================================
 // 6) แผงควบคุม
